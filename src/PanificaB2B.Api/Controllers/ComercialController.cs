@@ -49,6 +49,7 @@ public sealed class ComercialController(DistribuidoraDbContext db, PedidosServic
     }
     [Authorize(Roles = Permissoes.Financeiro), HttpGet("titulos")] public async Task<IActionResult> Titulos(DateOnly? data) => Ok(await financeiro.Titulos(data ?? Hoje));
     [Authorize(Roles = Permissoes.Financeiro), HttpPost("titulos/{id:guid}/receber")] public async Task<IActionResult> ReceberTitulo(Guid id, RecebimentoEntrada r) => Ok(await financeiro.Receber(id, r, User.Identidade().UsuarioId));
+    [Authorize(Roles = Permissoes.Financeiro), HttpPost("titulos/{id:guid}/estornar-recebimento")] public async Task<IActionResult> EstornarRecebimento(Guid id) { await financeiro.EstornarRecebimento(id, User.Identidade().UsuarioId); return NoContent(); }
     [Authorize(Roles = Permissoes.Financeiro), HttpGet("recebimentos")] public async Task<IActionResult> Recebimentos() => Ok((await db.Recebimentos.AsNoTracking().ToListAsync()).OrderByDescending(x => x.Data).Select(FinanceiroService.Dto));
     [Authorize(Roles = Permissoes.ComercialFinanceiro + ",Vendedor"), HttpGet("clientes/{id:guid}/ultimas-compras") ]
     public async Task<IActionResult> Ultimas(Guid id) => await pedidos.PodeCliente(id, User.Identidade()) ? Ok(await pedidos.UltimasCompras(id)) : NotFound();

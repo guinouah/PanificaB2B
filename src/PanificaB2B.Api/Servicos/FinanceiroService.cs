@@ -70,6 +70,21 @@ public sealed class FinanceiroService(DistribuidoraDbContext db)
         await db.SaveChangesAsync(); await tx.CommitAsync(); return Dto(recebimento);
     }
 
+    public async Task EstornarRecebimento(Guid tituloId, Guid usuarioId)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var titulo = await db.Titulos.FindAsync(tituloId) ?? throw new KeyNotFoundException();
+        Exigir(titulo.Pago && !titulo.Cancelado, "Título não está pago.");
+        var recebimento = await db.Recebimentos.SingleOrDefaultAsync(x => x.TituloId == tituloId);
+        if (recebimento is null) throw new KeyNotFoundException();
+        var venda = await db.Vendas.FindAsync(titulo.VendaId);
+        Exigir(venda is not null && !venda.Entregue, "Não é possível estornar recebimento de venda já entregue.");
+        db.Recebimentos.Remove(recebimento);
+        titulo.Pago = false;
+        titulo.Versao++;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+    }
     public async Task<HistoricoPagamentosDto> Historico(Guid clienteId)
     {
         var hoje=Hoje;
