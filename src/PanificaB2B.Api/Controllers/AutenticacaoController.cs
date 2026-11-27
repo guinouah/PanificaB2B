@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,48 @@ public sealed class AutenticacaoController(DistribuidoraDbContext db, SenhasServ
         await db.SaveChangesAsync(); await tx.CommitAsync();
         return Ok(Dto(usuario));
     }
+    [AllowAnonymous, EnableRateLimiting("login"), HttpPost("esqueci-senha")]
+    public async Task<IActionResult> EsqueciSenha(EsqueciSenhaEntrada r)
+    {
+        var normalizado = r.Login.Trim().ToUpperInvariant();
+        var usuario = await db.Usuarios.SingleOrDefaultAsync(x => x.LoginNormalizado == normalizado);
+        if (usuario is null || !usuario.Ativo)
+            return Ok(new { mensagem = "Se o login existir, um token de redefinição foi gerado." });
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        var hash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
+        db.TokensRedefinicaoSenha.Add(new TokenRedefinicaoSenha
+        {
+            UsuarioId = usuario.Id,
+            TokenHash = hash,
+            ExpiraEm = DateTimeOffset.UtcNow.AddMinutes(30),
+            Usado = false
+        });
+        await db.SaveChangesAsync();
+        return Ok(new { mensagem = "Token de redefinição gerado.", token });
+    }
+
+    [AllowAnonymous, EnableRateLimiting("login"), HttpPost("redefinir-senha")]
+    public async Task<IActionResult> RedefinirSenha(RedefinirSenhaEntrada r)
+    {
+        if (r.NovaSenha.Length < 12) return BadRequest(new { mensagem = "A nova senha deve ter pelo menos 12 caracteres." });
+        var normalizado = r.Login.Trim().ToUpperInvariant();
+        var usuario = await db.Usuarios.SingleOrDefaultAsync(x => x.LoginNormalizado == normalizado);
+        if (usuario is null || !usuario.Ativo) return BadRequest(new { mensagem = "Login ou token inválido." });
+        var hash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(r.Token)));
+        var token = (await db.TokensRedefinicaoSenha
+            .Where(x => x.UsuarioId == usuario.Id && x.TokenHash == hash)
+            .ToListAsync())
+            .Where(x => !x.Usado && x.ExpiraEm > DateTimeOffset.UtcNow)
+            .OrderByDescending(x => x.ExpiraEm).FirstOrDefault();
+        if (token is null) return BadRequest(new { mensagem = "Token inválido ou expirado." });
+        token.Usado = true;
+        usuario.SenhaHash = senhas.Gerar(usuario, r.NovaSenha);
+        var sessoes = await db.SessoesAcesso.Where(x => x.UsuarioId == usuario.Id && x.Ativa).ToListAsync();
+        foreach (var s in sessoes) s.Ativa = false;
+        await db.SaveChangesAsync();
+        return Ok(new { mensagem = "Senha redefinida com sucesso." });
+    }
+
     [AllowAnonymous, EnableRateLimiting("login"), HttpPost("entrar")]
     public async Task<IActionResult> Entrar(CredenciaisEntrada r)
     {

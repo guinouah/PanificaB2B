@@ -16,4 +16,14 @@ public class NovoUsuarioEntrada : CredenciaisEntrada
 }
 public record UsuarioDto(Guid Id, string Login, PerfilUsuario Perfil, Guid? VendedorId);
 public record TokenResposta(string TokenType, string AccessToken, long ExpiresIn);
+public class EsqueciSenhaEntrada
+{
+    [Required] public string Login { get; set; } = "";
+}
+public class RedefinirSenhaEntrada
+{
+    [Required] public string Login { get; set; } = "";
+    [Required] public string Token { get; set; } = "";
+    [Required, StringLength(128, MinimumLength = 12)] public string NovaSenha { get; set; } = "";
+}
 public record ConfiguracaoAcessoDto(bool Configurado);

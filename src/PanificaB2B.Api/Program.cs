@@ -44,6 +44,7 @@ using (var scope = app.Services.CreateScope())
     await AtualizacaoPerfis.Aplicar(db);
     await AtualizacaoGrupos.Aplicar(db);
     await AtualizacaoComercial.Aplicar(db);
+    await AtualizacaoRecuperacaoSenha.Aplicar(db);
     if (builder.Configuration.GetValue<bool>("DadosExemplo")) await DadosExemplo.Criar(db);
 }
 app.Use(async (context, next) =>

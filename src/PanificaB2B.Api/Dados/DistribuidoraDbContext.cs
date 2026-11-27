@@ -15,6 +15,7 @@ public sealed class DistribuidoraDbContext(DbContextOptions<DistribuidoraDbConte
     public DbSet<ItemRoteiro> ItensRoteiro => Set<ItemRoteiro>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<SessaoAcesso> SessoesAcesso => Set<SessaoAcesso>();
+    public DbSet<TokenRedefinicaoSenha> TokensRedefinicaoSenha => Set<TokenRedefinicaoSenha>();
     public DbSet<GrupoProduto> GruposProduto => Set<GrupoProduto>();
     public DbSet<Produto> Produtos => Set<Produto>();
     public DbSet<FormaPagamento> FormasPagamento => Set<FormaPagamento>();
