@@ -39,6 +39,8 @@ Os padrões específicos da aula que não constam da transcrição fornecida nã
 | Multa, juros, descontos e recebimento | Taxas configuráveis, cálculo datado e baixa integral com discriminação |
 | Cadastros ativos/inativos | Preservam histórico e restringem novas operações |
 | Sem limite de crédito inicial | Dívida informa a operação, sem bloqueio automático por crédito |
+| Recuperação de senha por token | Endpoint público gera token com validade de 30 minutos; redefinição valida, troca a senha e revoga sessões |
+| Estorno de recebimento | Endpoint financeiro remove o recebimento e reabre o título, somente antes da entrega |
 | Especificação da aplicação e tecnologias | Este documento, README e documentos de estrutura |
 
 ## Dados e consistência
@@ -58,6 +60,6 @@ Os padrões específicos da aula que não constam da transcrição fornecida nã
 
 ## Limite da conclusão
 
-Esta entrega conclui o fluxo funcional acadêmico local. Faturamento é simulado, o envio é manual e o recebimento é integral por parcela. Pagamentos parciais, devoluções após entrega, estorno de recebimentos, recuperação de senha, integração fiscal/bancária e hospedagem pública não foram exigidos como operações completas na versão combinada e não são apresentados como implementados.
+Esta entrega conclui o fluxo funcional acadêmico local. Faturamento é simulado, o envio é manual e o recebimento é integral por parcela. Pagamentos parciais, devoluções após entrega, integração fiscal/bancária e hospedagem pública não foram exigidos como operações completas na versão combinada e não são apresentados como implementados. A recuperação de senha (token com validade de 30 minutos) e o estorno de recebimento antes da entrega passaram a ser suportados.
 
 As compilações e os testes executados estão registrados em VALIDACAO.md. Compilar ou usar TestServer não equivale a executar a interface em um aparelho; a demonstração manual deve seguir GUIA-DE-TESTE.md.

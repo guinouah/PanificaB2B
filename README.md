@@ -89,7 +89,7 @@ No aplicativo, **pedidos recebidos ainda não faturados** podem ser cancelados c
 
 ## O que está implementado
 
-- Login dos quatro perfis de equipe no site e de vendedor no aplicativo; hash de senha, sessão revogável e validação da carteira no servidor.
+- Login dos quatro perfis de equipe no site e de vendedor no aplicativo; hash de senha, sessão revogável e validação da carteira no servidor. Recuperação de senha por token com validade de 30 minutos.
 - Cadastros ativos/inativos de estados, cidades, vendedores, territórios, clientes, grupos e produtos.
 - Organização dos roteiros por dia, cliente e sequência, incluindo posições intermediárias como 15.
 - Produtos com unidade, preço, promoção por período e destaque de novidade. Promoções em amarelo e novidades em azul.
@@ -103,7 +103,7 @@ No aplicativo, **pedidos recebidos ainda não faturados** podem ser cancelados c
 - Faturamento atômico: pedido, venda, estoque e títulos são confirmados ou desfeitos juntos. Não há estoque negativo.
 - Venda cobra apenas o atendimento; corte total não gera venda nem título. Nota e faturamento são simulados.
 - Parcelas geradas automaticamente, identificação venda/parcela, baixa integral e histórico dos recebimentos.
-- Entrega integral registrada depois do faturamento; estorno antes da entrega devolve o estoque e cancela títulos, desde que não haja recebimento.
+- Entrega integral registrada depois do faturamento; estorno antes da entrega devolve o estoque e cancela títulos, desde que não haja recebimento. Estorno de recebimento antes da entrega reabre o título.
 - Última compra efetiva por produto e dívida datada do cliente. Vendas canceladas não compõem esse histórico.
 - Painel administrativo e demonstrativo da venda para impressão.
 
@@ -191,6 +191,7 @@ tests/
 |---|---|
 | `/api/saude`, `/api/auth/configuracao`, configurar/entrar | Saúde/configuração inicial/login públicos; primeiro administrador criado uma única vez |
 | `/api/auth/eu`, `/api/auth/sair` | Usuário autenticado; logout revoga a sessão |
+| `/api/auth/esqueci-senha`, `/api/auth/redefinir-senha` | Públicos; recuperação de senha por token |
 | `/api/auth/usuarios` | Administrador |
 | `/api/estados`, `/api/cidades`, `/api/vendedores`, `/api/territorios`, `/api/clientes`, `/api/roteiros` | Consultas autenticadas; vendedor limitado à carteira. Escrita administrativa, exceto cliente autorizado |
 | `/api/vendedores/{id}/preparacao` | Administrador ou o próprio vendedor; não contém saldo de estoque |
@@ -204,6 +205,7 @@ tests/
 | `/api/vendas/{id}/entregar` | Administrador e Estoque/Expedição |
 | `/api/vendas/{id}/cancelar` | Administrador e Comercial |
 | `/api/titulos?data=AAAA-MM-DD`, `/{id}/receber`, `/api/recebimentos` | Administrador e Financeiro |
+| `/api/titulos/{id}/estornar-recebimento` | Administrador e Financeiro |
 | `/api/clientes/{id}/ultimas-compras`, `/{id}/divida` | Administrador, Comercial, Financeiro ou carteira autorizada |
 | `/api/painel` | Equipe; os valores retornados respeitam o departamento |
 
